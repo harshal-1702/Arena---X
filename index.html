@@ -1,0 +1,1310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ArenaX</title>
+    <style>
+        :root {
+            --bg: #08101a;
+            --panel: rgba(12, 21, 34, 0.92);
+            --panel-2: rgba(18, 31, 49, 0.95);
+            --line: rgba(255, 255, 255, 0.1);
+            --text: #eef6ff;
+            --muted: #8da2be;
+            --red: #ff647b;
+            --blue: #63b8ff;
+            --gold: #ffd36a;
+            --good: #69f0b4;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+            color: var(--text);
+            background:
+                radial-gradient(circle at 15% 10%, rgba(99, 184, 255, 0.12), transparent 25%),
+                radial-gradient(circle at 85% 12%, rgba(255, 100, 123, 0.12), transparent 25%),
+                linear-gradient(180deg, #0a1422 0%, #050b13 100%);
+        }
+
+        .app {
+            width: min(1380px, 100%);
+            margin: 0 auto;
+            padding: 24px;
+            display: grid;
+            gap: 18px;
+        }
+
+        .hero {
+            display: grid;
+            gap: 8px;
+        }
+
+        .eyebrow {
+            margin: 0;
+            color: var(--blue);
+            letter-spacing: 0.18em;
+            text-transform: uppercase;
+            font-size: 12px;
+        }
+
+        h1 {
+            margin: 0;
+            font-family: Georgia, "Times New Roman", serif;
+            font-size: clamp(2.1rem, 5vw, 3.8rem);
+            line-height: 1;
+        }
+
+        .sub {
+            margin: 0;
+            color: var(--muted);
+            max-width: 76ch;
+        }
+
+        .layout {
+            display: grid;
+            grid-template-columns: minmax(320px, 360px) minmax(0, 1fr);
+            gap: 18px;
+            align-items: start;
+        }
+
+        .panel {
+            background: var(--panel);
+            border: 1px solid var(--line);
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: 0 28px 70px rgba(0, 0, 0, 0.34);
+        }
+
+        .sidebar {
+            padding: 18px;
+            display: grid;
+            gap: 14px;
+        }
+
+        .card {
+            padding: 16px;
+            border-radius: 18px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .card h3 {
+            margin: 0 0 12px;
+            color: var(--blue);
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            font-size: 0.9rem;
+        }
+
+        .character-grid {
+            display: grid;
+            gap: 10px;
+        }
+
+        .character-btn {
+            width: 100%;
+            padding: 14px;
+            text-align: left;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 18px;
+            color: var(--text);
+            cursor: pointer;
+            transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+        }
+
+        .character-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .character-btn.active {
+            background: rgba(255, 255, 255, 0.08);
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.22);
+        }
+
+        .char-top {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .char-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 16px;
+            display: grid;
+            place-items: center;
+            font-size: 1.7rem;
+            background: linear-gradient(135deg, rgba(255,255,255,0.16), rgba(255,255,255,0.04));
+        }
+
+        .mini {
+            color: var(--muted);
+            font-size: 0.84rem;
+        }
+
+        .stats {
+            display: grid;
+            gap: 8px;
+        }
+
+        .stat {
+            display: grid;
+            gap: 4px;
+        }
+
+        .stat label {
+            display: flex;
+            justify-content: space-between;
+            gap: 8px;
+            color: var(--muted);
+            font-size: 0.82rem;
+        }
+
+        .bar {
+            height: 10px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.08);
+            overflow: hidden;
+        }
+
+        .bar > div {
+            height: 100%;
+            width: 0%;
+            border-radius: inherit;
+            background: linear-gradient(90deg, var(--blue), #91d8ff);
+        }
+
+        .bar.red > div {
+            background: linear-gradient(90deg, var(--red), #ff9dad);
+        }
+
+        .start-row {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        button,
+        select {
+            appearance: none;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 14px;
+            font: inherit;
+            padding: 12px 14px;
+        }
+
+        select {
+            color: var(--text);
+            background: rgba(255, 255, 255, 0.06);
+        }
+
+        button.primary {
+            font-weight: 700;
+            color: #071019;
+            background: linear-gradient(135deg, var(--gold), #ff9f4d);
+            cursor: pointer;
+        }
+
+        .stage {
+            padding: 16px;
+            display: grid;
+            gap: 14px;
+        }
+
+        .hud {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 10px;
+        }
+
+        .pill {
+            padding: 12px 14px;
+            border-radius: 16px;
+            background: var(--panel-2);
+            border: 1px solid var(--line);
+        }
+
+        .pill strong {
+            display: block;
+            margin-top: 4px;
+            font-size: 1.2rem;
+        }
+
+        .arena-wrap {
+            position: relative;
+            border-radius: 22px;
+            overflow: hidden;
+            background: linear-gradient(180deg, #0d192a 0%, #08111c 100%);
+            border: 1px solid var(--line);
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: auto;
+            aspect-ratio: 16 / 9;
+            background: transparent;
+            cursor: crosshair;
+        }
+
+        .overlay {
+            position: absolute;
+            inset: 0;
+            display: grid;
+            place-items: center;
+            padding: 18px;
+            background: linear-gradient(180deg, rgba(5, 10, 18, 0.22), rgba(5, 10, 18, 0.84));
+        }
+
+        .overlay.hidden {
+            display: none;
+        }
+
+        .overlay-card {
+            width: min(520px, 100%);
+            padding: 24px;
+            border-radius: 22px;
+            background: rgba(7, 14, 24, 0.92);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            box-shadow: 0 24px 56px rgba(0, 0, 0, 0.36);
+        }
+
+        .overlay-card h2 {
+            margin: 0 0 10px;
+            font-family: Georgia, "Times New Roman", serif;
+            font-size: 2rem;
+        }
+
+        .overlay-card p {
+            margin: 0 0 16px;
+            color: var(--muted);
+            line-height: 1.55;
+        }
+
+        .status {
+            padding: 12px 14px;
+            border-radius: 16px;
+            background: rgba(99, 184, 255, 0.08);
+            border: 1px solid rgba(99, 184, 255, 0.16);
+            color: var(--text);
+        }
+
+        @media (max-width: 1080px) {
+            .layout {
+                grid-template-columns: 1fr;
+            }
+
+            .hud {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app">
+        <section class="hero">
+            <p class="eyebrow">ArenaX Web Match</p>
+            <h1>5v5 Capture Arena</h1>
+            <p class="sub">Pick a character, drop into a five-minute match, fight with AI teammates, capture objectives, use cover, and win by total kills. Capture score is the tiebreaker.</p>
+        </section>
+
+        <section class="layout">
+            <aside class="panel sidebar">
+                <div class="card">
+                    <h3>Characters</h3>
+                    <div class="character-grid" id="characterGrid"></div>
+                </div>
+
+                <div class="card">
+                    <h3>Selected Build</h3>
+                    <div class="char-top">
+                        <div>
+                            <strong id="selectedName">Titan</strong>
+                            <div class="mini" id="selectedRole">Frontline tank</div>
+                        </div>
+                        <div class="char-icon" id="selectedIcon">🛡️</div>
+                    </div>
+                    <div class="stats">
+                        <div class="stat">
+                            <label><span>Health</span><span id="statHealthValue">160</span></label>
+                            <div class="bar"><div id="statHealth"></div></div>
+                        </div>
+                        <div class="stat">
+                            <label><span>Damage</span><span id="statDamageValue">30</span></label>
+                            <div class="bar red"><div id="statDamage"></div></div>
+                        </div>
+                        <div class="stat">
+                            <label><span>Speed</span><span id="statSpeedValue">5.0</span></label>
+                            <div class="bar"><div id="statSpeed"></div></div>
+                        </div>
+                        <div class="stat">
+                            <label><span>Ability</span><span id="statAbilityValue">Shield Surge</span></label>
+                            <div class="mini" id="abilityDesc">Gain bonus max health for a few seconds.</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3>Match Setup</h3>
+                    <div class="start-row" style="margin-bottom:10px;">
+                        <select id="mapSelect">
+                            <option value="iron">IronArena</option>
+                            <option value="track">TrackZone</option>
+                            <option value="sky">SkyGrid</option>
+                            <option value="lava">LavaFortress</option>
+                            <option value="frost">FrostBase</option>
+                        </select>
+                        <button class="primary" id="startButton">Start Match</button>
+                    </div>
+                    <div class="mini">Controls: `WASD` move, mouse aim, `Left Click` shoot, `Right Click` burst, `Q` ability.</div>
+                </div>
+            </aside>
+
+            <section class="panel stage">
+                <div class="hud">
+                    <div class="pill">Time<strong id="timerText">5:00</strong></div>
+                    <div class="pill">Red Team<strong id="redHud">Kills 0 | Score 0</strong></div>
+                    <div class="pill">Blue Team<strong id="blueHud">Kills 0 | Score 0</strong></div>
+                    <div class="pill">Player<strong id="playerHud">Alive</strong></div>
+                </div>
+
+                <div class="arena-wrap">
+                    <canvas id="game" width="1280" height="720"></canvas>
+                    <div class="overlay" id="overlay">
+                        <div class="overlay-card">
+                            <h2 id="overlayTitle">Start Match</h2>
+                            <p id="overlayText">Build your loadout on the left, then start a five-minute match. Kills decide the winner. Capture score breaks ties.</p>
+                            <button class="primary" id="overlayButton">Start Match</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="status" id="statusText">Select a character and press Start Match.</div>
+            </section>
+        </section>
+    </div>
+
+    <script>
+        const canvas = document.getElementById("game");
+        const ctx = canvas.getContext("2d");
+        const overlay = document.getElementById("overlay");
+        const overlayTitle = document.getElementById("overlayTitle");
+        const overlayText = document.getElementById("overlayText");
+        const overlayButton = document.getElementById("overlayButton");
+        const startButton = document.getElementById("startButton");
+        const mapSelect = document.getElementById("mapSelect");
+        const characterGrid = document.getElementById("characterGrid");
+        const selectedName = document.getElementById("selectedName");
+        const selectedRole = document.getElementById("selectedRole");
+        const selectedIcon = document.getElementById("selectedIcon");
+        const statHealth = document.getElementById("statHealth");
+        const statHealthValue = document.getElementById("statHealthValue");
+        const statDamage = document.getElementById("statDamage");
+        const statDamageValue = document.getElementById("statDamageValue");
+        const statSpeed = document.getElementById("statSpeed");
+        const statSpeedValue = document.getElementById("statSpeedValue");
+        const statAbilityValue = document.getElementById("statAbilityValue");
+        const abilityDesc = document.getElementById("abilityDesc");
+        const timerText = document.getElementById("timerText");
+        const redHud = document.getElementById("redHud");
+        const blueHud = document.getElementById("blueHud");
+        const playerHud = document.getElementById("playerHud");
+        const statusText = document.getElementById("statusText");
+
+        const W = canvas.width;
+        const H = canvas.height;
+        const keys = new Set();
+        const mouse = { x: W * 0.5, y: H * 0.5, left: false, right: false };
+        const matchLength = 300;
+        const respawnDelay = 5;
+        const captureTick = 3;
+        const playerStorageKey = "arenax-web-character";
+
+        const characters = [
+            {
+                id: "titan",
+                name: "Titan",
+                role: "Frontline tank",
+                icon: "🛡️",
+                color: "#ffb15e",
+                health: 160,
+                damage: 28,
+                speed: 4.8,
+                fireRate: 0.26,
+                spread: 0.03,
+                abilityName: "Shield Surge",
+                abilityText: "Gain bonus max health for a few seconds.",
+                useAbility(unit, game) {
+                    unit.bonusHealth = 100;
+                    unit.abilityUntil = game.time + 5;
+                    unit.health = Math.min(unit.maxHealth + unit.bonusHealth, unit.health + 50);
+                }
+            },
+            {
+                id: "luna",
+                name: "Luna",
+                role: "Support healer",
+                icon: "🌙",
+                color: "#9fd5ff",
+                health: 120,
+                damage: 18,
+                speed: 5.5,
+                fireRate: 0.2,
+                spread: 0.02,
+                abilityName: "Moon Pulse",
+                abilityText: "Heal nearby allies in a burst.",
+                useAbility(unit, game) {
+                    for (const ally of game.units) {
+                        if (!ally.alive || ally.team !== unit.team) continue;
+                        if (distance(unit, ally) <= 120)
+                            ally.health = Math.min(ally.maxHealth + ally.bonusHealth, ally.health + 35);
+                    }
+                }
+            },
+            {
+                id: "blaze",
+                name: "Blaze",
+                role: "Area damage",
+                icon: "🔥",
+                color: "#ff6a57",
+                health: 130,
+                damage: 24,
+                speed: 5.3,
+                fireRate: 0.18,
+                spread: 0.035,
+                abilityName: "Fire Burst",
+                abilityText: "Burn enemies around you instantly.",
+                useAbility(unit, game) {
+                    for (const enemy of game.units) {
+                        if (!enemy.alive || enemy.team === unit.team) continue;
+                        if (distance(unit, enemy) <= 110)
+                            damageUnit(enemy, 50, unit.team, game);
+                    }
+                }
+            },
+            {
+                id: "void",
+                name: "Void Knight",
+                role: "Execution duelist",
+                icon: "⚔️",
+                color: "#b98dff",
+                health: 145,
+                damage: 32,
+                speed: 5.1,
+                fireRate: 0.22,
+                spread: 0.022,
+                abilityName: "Void Slash",
+                abilityText: "A heavy slash that cleaves nearby enemies.",
+                useAbility(unit, game) {
+                    game.effects.push({
+                        type: "slash",
+                        x: unit.x + Math.cos(unit.angle) * 36,
+                        y: unit.y + Math.sin(unit.angle) * 36,
+                        r: 68,
+                        until: game.time + 0.22,
+                        color: unit.color
+                    });
+                    for (const enemy of game.units) {
+                        if (!enemy.alive || enemy.team === unit.team) continue;
+                        if (distance(unit, enemy) <= 120)
+                            damageUnit(enemy, 70, unit.team, game);
+                    }
+                }
+            }
+        ];
+
+        const maps = {
+            iron: {
+                name: "IronArena",
+                theme: "#6f859e",
+                floor: "#172232",
+                createCovers() {
+                    return [
+                        coverRect(330, 170, 80, 34),
+                        coverRect(910, 170, 80, 34),
+                        coverRect(330, 550, 80, 34),
+                        coverRect(910, 550, 80, 34),
+                        coverRect(620, 360, 120, 34)
+                    ];
+                }
+            },
+            track: {
+                name: "TrackZone",
+                theme: "#53d2ff",
+                floor: "#122434",
+                createCovers() {
+                    const covers = [];
+                    for (let i = 0; i < 8; i++) {
+                        const angle = (Math.PI * 2 * i) / 8;
+                        covers.push(coverRect(640 + Math.cos(angle) * 250, 360 + Math.sin(angle) * 170, 72, 28));
+                    }
+                    return covers;
+                }
+            },
+            sky: {
+                name: "SkyGrid",
+                theme: "#b9e8ff",
+                floor: "#122030",
+                createCovers() {
+                    return [
+                        coverRect(220, 140, 72, 24),
+                        coverRect(1060, 140, 72, 24),
+                        coverRect(220, 580, 72, 24),
+                        coverRect(1060, 580, 72, 24),
+                        coverRect(640, 250, 90, 24),
+                        coverRect(640, 470, 90, 24)
+                    ];
+                }
+            },
+            lava: {
+                name: "LavaFortress",
+                theme: "#ff7d4b",
+                floor: "#2a1613",
+                lava: { x: 0, y: 610, w: 1280, h: 110, dps: 28 },
+                createCovers() {
+                    return [
+                        coverRect(280, 240, 90, 34),
+                        coverRect(1000, 240, 90, 34),
+                        coverRect(430, 470, 80, 34),
+                        coverRect(850, 470, 80, 34),
+                        coverRect(640, 340, 130, 34)
+                    ];
+                }
+            },
+            frost: {
+                name: "FrostBase",
+                theme: "#9de6ff",
+                floor: "#132838",
+                slippery: true,
+                createCovers() {
+                    return [
+                        coverRect(260, 200, 90, 30),
+                        coverRect(1020, 200, 90, 30),
+                        coverRect(260, 520, 90, 30),
+                        coverRect(1020, 520, 90, 30),
+                        coverRect(640, 360, 150, 30)
+                    ];
+                }
+            }
+        };
+
+        let selectedCharacter = loadSelectedCharacter();
+        let game = createEmptyGame();
+
+        function createEmptyGame() {
+            return {
+                running: false,
+                ended: false,
+                mapKey: "iron",
+                time: 0,
+                remaining: matchLength,
+                statusUntil: 0,
+                units: [],
+                bullets: [],
+                covers: [],
+                points: [],
+                effects: [],
+                scores: { red: 0, blue: 0, redKills: 0, blueKills: 0 },
+                human: null
+            };
+        }
+
+        function coverRect(x, y, w, h) {
+            return { x, y, w, h, health: 140, maxHealth: 140 };
+        }
+
+        function loadSelectedCharacter() {
+            try {
+                const saved = localStorage.getItem(playerStorageKey);
+                return characters.find(character => character.id === saved) || characters[0];
+            } catch (error) {
+                return characters[0];
+            }
+        }
+
+        function saveSelectedCharacter() {
+            try {
+                localStorage.setItem(playerStorageKey, selectedCharacter.id);
+            } catch (error) {
+            }
+        }
+
+        function syncCharacterPanel() {
+            selectedName.textContent = selectedCharacter.name;
+            selectedRole.textContent = selectedCharacter.role;
+            selectedIcon.textContent = selectedCharacter.icon;
+            statHealth.style.width = `${Math.min(100, selectedCharacter.health / 2)}%`;
+            statDamage.style.width = `${Math.min(100, selectedCharacter.damage * 2.3)}%`;
+            statSpeed.style.width = `${Math.min(100, selectedCharacter.speed * 12)}%`;
+            statHealthValue.textContent = String(selectedCharacter.health);
+            statDamageValue.textContent = String(selectedCharacter.damage);
+            statSpeedValue.textContent = selectedCharacter.speed.toFixed(1);
+            statAbilityValue.textContent = selectedCharacter.abilityName;
+            abilityDesc.textContent = selectedCharacter.abilityText;
+            renderCharacterButtons();
+        }
+
+        function renderCharacterButtons() {
+            characterGrid.innerHTML = "";
+            for (const character of characters) {
+                const button = document.createElement("button");
+                button.className = "character-btn" + (character.id === selectedCharacter.id ? " active" : "");
+                button.type = "button";
+                button.style.borderColor = character.id === selectedCharacter.id ? character.color : "rgba(255,255,255,0.08)";
+                button.innerHTML = `
+                    <div class="char-top">
+                        <div>
+                            <strong>${character.name}</strong>
+                            <div class="mini">${character.role}</div>
+                        </div>
+                        <div class="char-icon">${character.icon}</div>
+                    </div>
+                    <div class="mini">HP ${character.health} · DMG ${character.damage} · SPD ${character.speed.toFixed(1)}</div>
+                `;
+                button.addEventListener("click", () => {
+                    selectedCharacter = character;
+                    saveSelectedCharacter();
+                    syncCharacterPanel();
+                    setStatus(`${character.name} selected.`);
+                });
+                characterGrid.appendChild(button);
+            }
+        }
+
+        function setStatus(text, duration = 2) {
+            statusText.textContent = text;
+            game.statusUntil = game.time + duration;
+        }
+
+        function createUnit(team, isBot, spawn, character, index) {
+            return {
+                id: `${team}-${isBot ? "bot" : "human"}-${index}-${Math.random().toString(16).slice(2)}`,
+                team,
+                isBot,
+                x: spawn.x,
+                y: spawn.y,
+                vx: 0,
+                vy: 0,
+                radius: isBot ? 14 : 16,
+                angle: team === "red" ? 0 : Math.PI,
+                health: character.health,
+                maxHealth: character.health,
+                damage: character.damage,
+                speed: character.speed * 42,
+                fireRate: character.fireRate,
+                spread: character.spread,
+                color: character.color,
+                icon: character.icon,
+                name: character.name,
+                role: character.role,
+                ability: character.useAbility,
+                abilityName: character.abilityName,
+                abilityText: character.abilityText,
+                alive: true,
+                respawnAt: 0,
+                lastShot: 0,
+                burstAmmo: 30,
+                burstReloadAt: 0,
+                burstReloadTime: 1.2,
+                abilityCooldown: 8,
+                nextAbilityAt: 0,
+                bonusHealth: 0,
+                abilityUntil: 0,
+                onIce: false
+            };
+        }
+
+        function makeSpawnPositions() {
+            return {
+                red: [
+                    { x: 90, y: 120 }, { x: 90, y: 240 }, { x: 90, y: 360 }, { x: 90, y: 480 }, { x: 90, y: 600 }
+                ],
+                blue: [
+                    { x: 1190, y: 120 }, { x: 1190, y: 240 }, { x: 1190, y: 360 }, { x: 1190, y: 480 }, { x: 1190, y: 600 }
+                ]
+            };
+        }
+
+        function makeCapturePoints() {
+            return [
+                { x: 250, y: 360, r: 62, owner: "neutral", redTime: 0, blueTime: 0, scoreTickAt: 0 },
+                { x: 640, y: 200, r: 62, owner: "neutral", redTime: 0, blueTime: 0, scoreTickAt: 0 },
+                { x: 1030, y: 360, r: 62, owner: "neutral", redTime: 0, blueTime: 0, scoreTickAt: 0 }
+            ];
+        }
+
+        function startMatch() {
+            game = createEmptyGame();
+            game.running = true;
+            game.mapKey = mapSelect.value;
+            game.points = makeCapturePoints();
+            game.covers = maps[game.mapKey].createCovers();
+
+            const spawns = makeSpawnPositions();
+            game.human = createUnit("red", false, spawns.red[0], selectedCharacter, 0);
+            game.units.push(game.human);
+
+            for (let i = 1; i < 5; i++) {
+                game.units.push(createUnit("red", true, spawns.red[i], randomBotCharacter(), i));
+            }
+
+            for (let i = 0; i < 5; i++) {
+                game.units.push(createUnit("blue", true, spawns.blue[i], randomBotCharacter(), i));
+            }
+
+            overlay.classList.add("hidden");
+            overlayTitle.textContent = "Match Over";
+            overlayButton.textContent = "Play Again";
+            overlayText.textContent = "Jump back in for another five-minute battle.";
+            setStatus(`${selectedCharacter.name} deployed to ${maps[game.mapKey].name}.`);
+        }
+
+        function randomBotCharacter() {
+            return characters[Math.floor(Math.random() * characters.length)];
+        }
+
+        function distance(a, b) {
+            return Math.hypot(a.x - b.x, a.y - b.y);
+        }
+
+        function clamp(value, min, max) {
+            return Math.max(min, Math.min(max, value));
+        }
+
+        function damageUnit(unit, amount, sourceTeam, state) {
+            if (!unit.alive) return;
+            unit.health -= amount;
+            state.effects.push({ type: "hit", x: unit.x, y: unit.y, until: state.time + 0.18, color: unit.color });
+            if (unit.health <= 0) {
+                unit.alive = false;
+                unit.respawnAt = state.time + respawnDelay;
+                if (sourceTeam === "red") state.scores.redKills += 1;
+                if (sourceTeam === "blue") state.scores.blueKills += 1;
+            }
+        }
+
+        function respawnUnit(unit, index) {
+            const spawns = makeSpawnPositions();
+            const spawnList = unit.team === "red" ? spawns.red : spawns.blue;
+            const spawn = spawnList[index % spawnList.length];
+            unit.x = spawn.x;
+            unit.y = spawn.y;
+            unit.vx = 0;
+            unit.vy = 0;
+            unit.health = unit.maxHealth + unit.bonusHealth;
+            unit.alive = true;
+            unit.lastShot = 0;
+            unit.burstAmmo = 30;
+            unit.burstReloadAt = 0;
+        }
+
+        function updateHuman(unit, dt) {
+            const moveX = (keys.has("KeyD") ? 1 : 0) - (keys.has("KeyA") ? 1 : 0);
+            const moveY = (keys.has("KeyS") ? 1 : 0) - (keys.has("KeyW") ? 1 : 0);
+            const mag = Math.hypot(moveX, moveY) || 1;
+            const accel = unit.onIce ? 0.08 : 0.2;
+            const targetVX = (moveX / mag) * unit.speed;
+            const targetVY = (moveY / mag) * unit.speed;
+            unit.vx += (targetVX - unit.vx) * accel * 60 * dt;
+            unit.vy += (targetVY - unit.vy) * accel * 60 * dt;
+            unit.x = clamp(unit.x + unit.vx * dt, 24, W - 24);
+            unit.y = clamp(unit.y + unit.vy * dt, 24, H - 24);
+            unit.angle = Math.atan2(mouse.y - unit.y, mouse.x - unit.x);
+
+            if (mouse.left) tryShoot(unit, false);
+            if (mouse.right) tryShoot(unit, true);
+        }
+
+        function updateBot(unit, dt) {
+            const target = findBotTarget(unit);
+            if (!target) return;
+
+            const dx = target.x - unit.x;
+            const dy = target.y - unit.y;
+            const dist = Math.hypot(dx, dy) || 1;
+            unit.angle = Math.atan2(dy, dx);
+
+            if (target.kind === "enemy") {
+                if (dist > 120) {
+                    unit.x += (dx / dist) * unit.speed * 0.72 * dt;
+                    unit.y += (dy / dist) * unit.speed * 0.72 * dt;
+                } else {
+                    tryShoot(unit, Math.random() < 0.14);
+                }
+            } else {
+                unit.x += (dx / dist) * unit.speed * 0.62 * dt;
+                unit.y += (dy / dist) * unit.speed * 0.62 * dt;
+            }
+
+            unit.x = clamp(unit.x, 24, W - 24);
+            unit.y = clamp(unit.y, 24, H - 24);
+
+            if (game.time >= unit.nextAbilityAt && Math.random() < 0.003) {
+                useAbility(unit);
+            }
+        }
+
+        function findBotTarget(unit) {
+            let nearestEnemy = null;
+            let enemyDistance = Infinity;
+            for (const other of game.units) {
+                if (!other.alive || other.team === unit.team) continue;
+                const dist = distance(unit, other);
+                if (dist < enemyDistance) {
+                    enemyDistance = dist;
+                    nearestEnemy = other;
+                }
+            }
+
+            let bestPoint = null;
+            let pointDistance = Infinity;
+            for (const point of game.points) {
+                if (point.owner === unit.team) continue;
+                const dist = Math.hypot(point.x - unit.x, point.y - unit.y);
+                if (dist < pointDistance) {
+                    pointDistance = dist;
+                    bestPoint = point;
+                }
+            }
+
+            if (nearestEnemy && enemyDistance < 240) {
+                return { kind: "enemy", x: nearestEnemy.x, y: nearestEnemy.y, target: nearestEnemy };
+            }
+            if (bestPoint) {
+                return { kind: "point", x: bestPoint.x, y: bestPoint.y, target: bestPoint };
+            }
+            if (nearestEnemy) {
+                return { kind: "enemy", x: nearestEnemy.x, y: nearestEnemy.y, target: nearestEnemy };
+            }
+            return null;
+        }
+
+        function tryShoot(unit, burst) {
+            if (game.time < unit.lastShot + unit.fireRate) return;
+
+            if (burst) {
+                if (unit.burstReloadAt > game.time) return;
+                if (unit.burstAmmo <= 0) {
+                    unit.burstReloadAt = game.time + unit.burstReloadTime;
+                    return;
+                }
+                unit.burstAmmo -= 1;
+            }
+
+            unit.lastShot = game.time;
+            const spread = (Math.random() - 0.5) * unit.spread * (burst ? 2 : 1);
+            const angle = unit.angle + spread;
+            const speed = burst ? 680 : 560;
+            const damage = burst ? Math.round(unit.damage * 1.4) : unit.damage;
+            game.bullets.push({
+                x: unit.x + Math.cos(angle) * 18,
+                y: unit.y + Math.sin(angle) * 18,
+                vx: Math.cos(angle) * speed,
+                vy: Math.sin(angle) * speed,
+                team: unit.team,
+                damage,
+                owner: unit,
+                life: 1.2,
+                color: unit.color
+            });
+        }
+
+        function useAbility(unit) {
+            if (game.time < unit.nextAbilityAt) return;
+            unit.nextAbilityAt = game.time + 8;
+            unit.ability(unit, game);
+        }
+
+        function updateUnits(dt) {
+            game.human.onIce = false;
+
+            for (let i = 0; i < game.units.length; i++) {
+                const unit = game.units[i];
+
+                if (!unit.alive) {
+                    if (game.time >= unit.respawnAt) {
+                        respawnUnit(unit, i);
+                    }
+                    continue;
+                }
+
+                if (unit.bonusHealth > 0 && game.time >= unit.abilityUntil) {
+                    unit.bonusHealth = 0;
+                    unit.health = Math.min(unit.health, unit.maxHealth);
+                }
+
+                if (unit.isBot) updateBot(unit, dt);
+                else updateHuman(unit, dt);
+
+                if (maps[game.mapKey].slippery) {
+                    unit.onIce = true;
+                }
+
+                if (maps[game.mapKey].lava) {
+                    const lava = maps[game.mapKey].lava;
+                    if (unit.x > lava.x && unit.x < lava.x + lava.w && unit.y > lava.y && unit.y < lava.y + lava.h) {
+                        damageUnit(unit, lava.dps * dt, unit.team === "red" ? "blue" : "red", game);
+                    }
+                }
+            }
+        }
+
+        function lineIntersectsCover(x1, y1, x2, y2, cover) {
+            const minX = cover.x - cover.w / 2;
+            const maxX = cover.x + cover.w / 2;
+            const minY = cover.y - cover.h / 2;
+            const maxY = cover.y + cover.h / 2;
+            for (let t = 0; t <= 1; t += 0.05) {
+                const x = x1 + (x2 - x1) * t;
+                const y = y1 + (y2 - y1) * t;
+                if (x >= minX && x <= maxX && y >= minY && y <= maxY) return true;
+            }
+            return false;
+        }
+
+        function updateBullets(dt) {
+            for (let i = game.bullets.length - 1; i >= 0; i--) {
+                const bullet = game.bullets[i];
+                bullet.x += bullet.vx * dt;
+                bullet.y += bullet.vy * dt;
+                bullet.life -= dt;
+
+                let remove = bullet.life <= 0 || bullet.x < -10 || bullet.x > W + 10 || bullet.y < -10 || bullet.y > H + 10;
+
+                for (let c = game.covers.length - 1; c >= 0 && !remove; c--) {
+                    const cover = game.covers[c];
+                    const minX = cover.x - cover.w / 2;
+                    const maxX = cover.x + cover.w / 2;
+                    const minY = cover.y - cover.h / 2;
+                    const maxY = cover.y + cover.h / 2;
+                    if (bullet.x >= minX && bullet.x <= maxX && bullet.y >= minY && bullet.y <= maxY) {
+                        cover.health -= bullet.damage;
+                        game.effects.push({ type: "cover", x: bullet.x, y: bullet.y, until: game.time + 0.15, color: "#c8d4e5" });
+                        if (cover.health <= 0) game.covers.splice(c, 1);
+                        remove = true;
+                    }
+                }
+
+                for (const unit of game.units) {
+                    if (remove || !unit.alive || unit.team === bullet.team) continue;
+                    if (distance(bullet, unit) <= unit.radius + 4) {
+                        damageUnit(unit, bullet.damage, bullet.team, game);
+                        remove = true;
+                    }
+                }
+
+                if (remove) game.bullets.splice(i, 1);
+            }
+        }
+
+        function updateCapture(dt) {
+            for (const point of game.points) {
+                let redInside = 0;
+                let blueInside = 0;
+
+                for (const unit of game.units) {
+                    if (!unit.alive) continue;
+                    if (distance(unit, point) <= point.r) {
+                        if (unit.team === "red") redInside++;
+                        else blueInside++;
+                    }
+                }
+
+                if (redInside > 0 && blueInside === 0) {
+                    point.redTime += dt;
+                    point.blueTime = 0;
+                } else if (blueInside > 0 && redInside === 0) {
+                    point.blueTime += dt;
+                    point.redTime = 0;
+                }
+
+                if (point.redTime >= 5) {
+                    point.owner = "red";
+                    point.redTime = 0;
+                    point.blueTime = 0;
+                    point.scoreTickAt = game.time + captureTick;
+                }
+
+                if (point.blueTime >= 5) {
+                    point.owner = "blue";
+                    point.redTime = 0;
+                    point.blueTime = 0;
+                    point.scoreTickAt = game.time + captureTick;
+                }
+
+                if ((point.owner === "red" || point.owner === "blue") && game.time >= point.scoreTickAt) {
+                    if (point.owner === "red") game.scores.red++;
+                    else game.scores.blue++;
+                    point.scoreTickAt = game.time + captureTick;
+                }
+            }
+        }
+
+        function updateEffects() {
+            game.effects = game.effects.filter(effect => effect.until > game.time);
+        }
+
+        function endMatch() {
+            game.ended = true;
+            game.running = false;
+            overlay.classList.remove("hidden");
+            let result = "DRAW";
+            if (game.scores.redKills > game.scores.blueKills) result = "RED TEAM WINS";
+            else if (game.scores.blueKills > game.scores.redKills) result = "BLUE TEAM WINS";
+            else if (game.scores.red > game.scores.blue) result = "RED TEAM WINS";
+            else if (game.scores.blue > game.scores.red) result = "BLUE TEAM WINS";
+            overlayTitle.textContent = result;
+            overlayText.textContent = `Kills decide the match. Final: Red ${game.scores.redKills} / Blue ${game.scores.blueKills}. Tiebreak score: Red ${game.scores.red} / Blue ${game.scores.blue}.`;
+            setStatus(result, 8);
+        }
+
+        function updateHud() {
+            const time = Math.max(0, game.remaining);
+            const minutes = Math.floor(time / 60);
+            const seconds = Math.floor(time % 60);
+            timerText.textContent = `${minutes}:${String(seconds).padStart(2, "0")}`;
+            redHud.textContent = `Kills ${game.scores.redKills} | Score ${game.scores.red}`;
+            blueHud.textContent = `Kills ${game.scores.blueKills} | Score ${game.scores.blue}`;
+
+            if (!game.human || !game.human.alive) {
+                playerHud.textContent = game.human ? `Respawn ${Math.max(0, game.human.respawnAt - game.time).toFixed(1)}s` : "Down";
+            } else {
+                playerHud.textContent = `HP ${Math.max(0, Math.round(game.human.health))} | ${selectedCharacter.abilityName}`;
+            }
+
+            if (game.time >= game.statusUntil && game.running) {
+                statusText.textContent = "Hold capture points for score. Match winner is decided by kills.";
+            }
+        }
+
+        function drawArena() {
+            const map = maps[game.mapKey];
+            ctx.clearRect(0, 0, W, H);
+            const bg = ctx.createLinearGradient(0, 0, 0, H);
+            bg.addColorStop(0, map.floor);
+            bg.addColorStop(1, "#09111c");
+            ctx.fillStyle = bg;
+            ctx.fillRect(0, 0, W, H);
+
+            ctx.strokeStyle = "rgba(255,255,255,0.05)";
+            for (let x = 0; x <= W; x += 64) {
+                ctx.beginPath();
+                ctx.moveTo(x, 0);
+                ctx.lineTo(x, H);
+                ctx.stroke();
+            }
+            for (let y = 0; y <= H; y += 64) {
+                ctx.beginPath();
+                ctx.moveTo(0, y);
+                ctx.lineTo(W, y);
+                ctx.stroke();
+            }
+
+            if (map.lava) {
+                ctx.fillStyle = "rgba(255, 115, 55, 0.65)";
+                ctx.fillRect(map.lava.x, map.lava.y, map.lava.w, map.lava.h);
+            }
+        }
+
+        function drawCovers() {
+            for (const cover of game.covers) {
+                ctx.fillStyle = "rgba(196, 209, 224, 0.24)";
+                ctx.fillRect(cover.x - cover.w / 2, cover.y - cover.h / 2, cover.w, cover.h);
+                ctx.strokeStyle = "rgba(255,255,255,0.12)";
+                ctx.strokeRect(cover.x - cover.w / 2, cover.y - cover.h / 2, cover.w, cover.h);
+                ctx.fillStyle = "rgba(255,255,255,0.14)";
+                ctx.fillRect(cover.x - cover.w / 2, cover.y - cover.h / 2 - 9, cover.w, 5);
+                ctx.fillStyle = "#a6d4ff";
+                ctx.fillRect(cover.x - cover.w / 2, cover.y - cover.h / 2 - 9, cover.w * (cover.health / cover.maxHealth), 5);
+            }
+        }
+
+        function drawCapturePoints() {
+            for (const point of game.points) {
+                const color = point.owner === "red" ? "#ff647b" : point.owner === "blue" ? "#63b8ff" : "#c9d3de";
+                ctx.strokeStyle = color;
+                ctx.lineWidth = 4;
+                ctx.beginPath();
+                ctx.arc(point.x, point.y, point.r, 0, Math.PI * 2);
+                ctx.stroke();
+
+                ctx.fillStyle = `${color}22`;
+                ctx.beginPath();
+                ctx.arc(point.x, point.y, point.r, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        function drawUnits() {
+            for (const unit of game.units) {
+                if (!unit.alive) continue;
+                ctx.save();
+                ctx.translate(unit.x, unit.y);
+                ctx.rotate(unit.angle);
+                ctx.fillStyle = unit.team === "red" ? "#ff647b" : "#63b8ff";
+                ctx.beginPath();
+                ctx.arc(0, 0, unit.radius + 7, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = unit.color;
+                ctx.beginPath();
+                ctx.arc(0, 0, unit.radius, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = "#eef6ff";
+                ctx.fillRect(8, -3, 20, 6);
+                ctx.font = "24px serif";
+                ctx.textAlign = "center";
+                ctx.textBaseline = "middle";
+                ctx.fillText(unit.icon, 0, 0);
+                ctx.restore();
+
+                ctx.fillStyle = "rgba(255,255,255,0.12)";
+                ctx.fillRect(unit.x - 22, unit.y - 26, 44, 5);
+                ctx.fillStyle = unit.team === "red" ? "#ff8c9a" : "#9ed9ff";
+                ctx.fillRect(unit.x - 22, unit.y - 26, 44 * (unit.health / (unit.maxHealth + unit.bonusHealth)), 5);
+            }
+        }
+
+        function drawBullets() {
+            for (const bullet of game.bullets) {
+                ctx.fillStyle = bullet.color;
+                ctx.beginPath();
+                ctx.arc(bullet.x, bullet.y, 4, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        function drawEffects() {
+            for (const effect of game.effects) {
+                if (effect.type === "hit") {
+                    ctx.fillStyle = effect.color;
+                    ctx.beginPath();
+                    ctx.arc(effect.x, effect.y, 10, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                if (effect.type === "cover") {
+                    ctx.strokeStyle = effect.color;
+                    ctx.beginPath();
+                    ctx.arc(effect.x, effect.y, 8, 0, Math.PI * 2);
+                    ctx.stroke();
+                }
+
+                if (effect.type === "slash") {
+                    ctx.strokeStyle = effect.color;
+                    ctx.lineWidth = 6;
+                    ctx.beginPath();
+                    ctx.arc(effect.x, effect.y, effect.r, Math.PI * 0.2, Math.PI * 1.2);
+                    ctx.stroke();
+                }
+            }
+
+            if (game.human && game.human.alive) {
+                ctx.strokeStyle = "rgba(255,255,255,0.8)";
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.moveTo(mouse.x - 8, mouse.y);
+                ctx.lineTo(mouse.x + 8, mouse.y);
+                ctx.moveTo(mouse.x, mouse.y - 8);
+                ctx.lineTo(mouse.x, mouse.y + 8);
+                ctx.stroke();
+            }
+        }
+
+        function render() {
+            drawArena();
+            drawCapturePoints();
+            drawCovers();
+            drawBullets();
+            drawUnits();
+            drawEffects();
+        }
+
+        function update(dt) {
+            if (!game.running || game.ended) {
+                render();
+                updateHud();
+                return;
+            }
+
+            game.time += dt;
+            game.remaining = matchLength - game.time;
+
+            updateUnits(dt);
+            updateBullets(dt);
+            updateCapture(dt);
+            updateEffects();
+            updateHud();
+            render();
+
+            if (game.remaining <= 0) {
+                endMatch();
+            }
+        }
+
+        function loop(now) {
+            const dt = Math.min(0.033, ((loop.lastNow || now) - now) * -0.001);
+            loop.lastNow = now;
+            update(dt);
+            requestAnimationFrame(loop);
+        }
+
+        function setMouse(event) {
+            const rect = canvas.getBoundingClientRect();
+            mouse.x = ((event.clientX - rect.left) / rect.width) * W;
+            mouse.y = ((event.clientY - rect.top) / rect.height) * H;
+        }
+
+        function onKeyDown(event) {
+            keys.add(event.code);
+            if (["KeyW", "KeyA", "KeyS", "KeyD", "KeyQ"].includes(event.code)) {
+                event.preventDefault();
+            }
+
+            if (event.repeat) return;
+            if (event.code === "KeyQ" && game.running && game.human && game.human.alive) {
+                useAbility(game.human);
+            }
+        }
+
+        function onKeyUp(event) {
+            keys.delete(event.code);
+        }
+
+        canvas.addEventListener("mousemove", setMouse);
+        canvas.addEventListener("mousedown", event => {
+            setMouse(event);
+            if (event.button === 0) mouse.left = true;
+            if (event.button === 2) mouse.right = true;
+        });
+        window.addEventListener("mouseup", event => {
+            if (event.button === 0) mouse.left = false;
+            if (event.button === 2) mouse.right = false;
+        });
+        canvas.addEventListener("contextmenu", event => event.preventDefault());
+        window.addEventListener("keydown", onKeyDown);
+        window.addEventListener("keyup", onKeyUp);
+        window.addEventListener("blur", () => {
+            keys.clear();
+            mouse.left = false;
+            mouse.right = false;
+        });
+        startButton.addEventListener("click", startMatch);
+        overlayButton.addEventListener("click", startMatch);
+
+        syncCharacterPanel();
+        updateHud();
+        render();
+        requestAnimationFrame(loop);
+    </script>
+</body>
+</html>
